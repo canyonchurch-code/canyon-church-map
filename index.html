@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visit Canyon Church | Map and Directions</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#202d3a;background:transparent}.wrap{overflow:hidden;border:1px solid #e4e8ee;border-radius:18px;background:white}.map{height:350px;background:#edf2f6}.info{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 20px;flex-wrap:wrap}.name{font-size:18px;font-weight:700}.address{font-size:14px;color:#526171;margin-top:4px}.directions{display:inline-block;text-decoration:none;background:#2563eb;color:#fff;padding:12px 18px;border-radius:10px;font-weight:650;font-size:14px}.directions:hover{background:#1d4ed8}.note{font-size:12px;color:#687789;padding:0 20px 14px}.pin{width:23px;height:23px;border-radius:50% 50% 50% 0;background:#2563eb;border:3px solid #fff;transform:rotate(-45deg);box-shadow:0 2px 9px #0004}.pin:after{content:"";position:absolute;left:6px;top:6px;width:5px;height:5px;background:white;border-radius:50%}@media(max-width:480px){.map{height:290px}.info{align-items:flex-start;flex-direction:column}.directions{width:100%;text-align:center}}
+</style>
+</head>
+<body>
+<section class="wrap" aria-label="Canyon Church location map">
+<div id="map" class="map" role="application" aria-label="Interactive map of Canyon Church"></div>
+<div class="info"><div><div class="name">Canyon Church</div><div class="address">4000 E Hwy 290, Dripping Springs, TX 78620</div></div><a class="directions" href="https://maps.apple.com/?daddr=4000%20E%20Hwy%20290%2C%20Dripping%20Springs%2C%20TX%2078620" target="_blank" rel="noopener noreferrer">Get Directions in Apple Maps ↗</a></div>
+<div class="note" id="map-status">Map location is based on the church's street address; please verify the pin before publishing.</div>
+</section>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+const address='4000 E Hwy 290, Dripping Springs, TX 78620';
+const map=L.map('map',{scrollWheelZoom:false});
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'}).addTo(map);
+map.setView([30.19,-98.08],11); // Temporary area view until address is geocoded.
+fetch('https://nominatim.openstreetmap.org/search?'+new URLSearchParams({q:address,format:'json',limit:'1'}),{headers:{'Accept':'application/json'}})
+.then(r=>{if(!r.ok)throw Error('Geocoding unavailable');return r.json()})
+.then(data=>{if(!data.length)throw Error('Address not found');const point=[Number(data[0].lat),Number(data[0].lon)];map.setView(point,16);const icon=L.divIcon({className:'',html:'<div class="pin"></div>',iconSize:[25,30],iconAnchor:[12,28]});L.marker(point,{icon}).addTo(map).bindPopup('<strong>Canyon Church</strong><br>4000 E Hwy 290<br>Dripping Springs, TX 78620').openPopup();document.getElementById('map-status').textContent='Map pin generated from OpenStreetMap address data. Verify placement before publishing.'})
+.catch(()=>{document.getElementById('map-status').textContent='Exact map pin could not be loaded. Use the Apple Maps button for directions; verify the address before publishing.'});
+</script>
+</body>
+</html>
